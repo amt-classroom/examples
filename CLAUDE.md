@@ -214,6 +214,19 @@ educational, not production-ready, and leaves out the hardening the concept does
   `NullPointerException` on an import without `schemaLocation`), and `errors.ValidationMapper`
   (it needed a `@Priority` to win over Helidon's own mapper, and the user had removed the notes
   that showed it). Before adding code to an example, check that a slide shows it.
+- `9-messaging` (deck `9-messaging.tsx`, the former deck 11 redone in French on the festival at
+  the user's request on 2026-12-02): `queue`, `topic` (with the durable subscription),
+  `request`, `selector`, `acknowledgement`, `transaction`, `idempotence`, `persistence` (a test only) and
+  `injection` (a CDI producer in Helidon MP 4.5). Plain Jakarta Messaging 3.1, no Docker: the
+  Artemis broker runs inside the test JVM (`Broker`, `vm://0`), one fresh broker per test.
+  The traps a slide states are tests: the failed listener, the message published before the
+  subscription, `acknowledge` covering earlier messages, the message invisible before its
+  commit, the non-persistent message lost. `reactive` (MicroProfile Reactive Messaging, added the
+  same day) runs on Helidon's JMS connector, which needs a named factory, hence `@Named` on the
+  producer. An exception in an `@Incoming` method closes its channel; `nack-log-only` keeps it
+  open. Its `nack-dlq` option delivered nothing to Artemis in our runs (4.5.5): not shown.
+  `BrokerExtension` must come before `@HelidonTest`. `InjectionTest` disables discovery so that
+  `reactive.TicketPrinter` does not take its message.
 - `tika-and-poi` (no deck: the user asked on 2026-11-27 for a standalone Apache Tika and Apache
   POI example, so the module is named after its libraries and not after a deck file): one
   package, `tables`. `PdfTables` is a SAX handler that collects the tables Tika 4 emits for

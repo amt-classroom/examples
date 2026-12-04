@@ -34,6 +34,9 @@
              dans Helidon MP, erreurs, idempotence, If-Match et contrat OpenAPI, sérialisation
              Java, XML avec ses parseurs, JAXB, XSD et XJC, JSON, Protobuf et gRPC). -->
         <module>8-presentation-serialization-communication</module>
+        <!-- Messaging (Jakarta Messaging avec Artemis : files, topics, requête et réponse,
+             acquittement, transactions, persistance). -->
+        <module>9-messaging</module>
         <!-- Apache Tika et Apache POI (un rapport PDF et ses tableaux, réécrits en classeur
              Excel). -->
         <module>tika-and-poi</module>
@@ -51,6 +54,7 @@
         <mockito.version>5.24.0</mockito.version>
         <!-- protoc, à la version de Protobuf que Helidon embarque. -->
         <protobuf.version>4.36.0</protobuf.version>
+        <artemis.version>2.57.0</artemis.version>
         <tika.version>4.2.0</tika.version>
     </properties>
 
@@ -151,6 +155,16 @@
                 <groupId>org.xerial</groupId>
                 <artifactId>sqlite-jdbc</artifactId>
                 <version>3.53.4.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.artemis</groupId>
+                <artifactId>artemis-jakarta-client</artifactId>
+                <version>${artemis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.artemis</groupId>
+                <artifactId>artemis-jakarta-server</artifactId>
+                <version>${artemis.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.tika</groupId>
