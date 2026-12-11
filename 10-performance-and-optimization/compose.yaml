@@ -1,0 +1,12 @@
+# La base du festival. Les scripts de db/ la créent et la remplissent au premier démarrage.
+# Pour repartir d'une base neuve : docker compose down, puis docker compose up.
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: festival
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d

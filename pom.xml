@@ -37,6 +37,15 @@
         <!-- Messaging (Jakarta Messaging avec Artemis : files, topics, requête et réponse,
              acquittement, transactions, persistance). -->
         <module>9-messaging</module>
+        <!-- Performance et optimisation (une application Helidon MP lente à dessein et son
+             test de charge). -->
+        <module>10-performance-and-optimization</module>
+        <!-- L'observabilité (une application Helidon MP qui envoie metrics, logs et traces à un
+             collector OpenTelemetry, lus dans Grafana). -->
+        <module>10-performance-and-optimization-observability</module>
+        <!-- Le test de charge (un test fermé et un test ouvert, face à un serveur qui se
+             fige). -->
+        <module>10-performance-and-optimization-load-test</module>
         <!-- Apache Tika et Apache POI (un rapport PDF et ses tableaux, réécrits en classeur
              Excel). -->
         <module>tika-and-poi</module>
@@ -56,6 +65,8 @@
         <protobuf.version>4.36.0</protobuf.version>
         <artemis.version>2.57.0</artemis.version>
         <tika.version>4.2.0</tika.version>
+        <!-- Les instrumentations d'OpenTelemetry, à la version que Helidon embarque. -->
+        <opentelemetry-instrumentation.version>2.27.0-alpha</opentelemetry-instrumentation.version>
     </properties>
 
     <dependencyManagement>
@@ -165,6 +176,17 @@
                 <groupId>org.apache.artemis</groupId>
                 <artifactId>artemis-jakarta-server</artifactId>
                 <version>${artemis.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry.instrumentation</groupId>
+                <artifactId>opentelemetry-jdbc</artifactId>
+                <version>${opentelemetry-instrumentation.version}</version>
+            </dependency>
+            <!-- Le BOM de Helidon fixe cette bibliothèque à une version qui n'existe pas. -->
+            <dependency>
+                <groupId>io.opentelemetry.instrumentation</groupId>
+                <artifactId>opentelemetry-instrumentation-api</artifactId>
+                <version>2.27.0</version>
             </dependency>
             <dependency>
                 <groupId>org.apache.tika</groupId>

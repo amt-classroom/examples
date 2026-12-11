@@ -1,0 +1,17 @@
+# La base de l'exemple, et de quoi lire sa télémétrie : un collector OpenTelemetry, Prometheus
+# (metrics), Loki (logs), Tempo (traces) et Grafana, dans un seul conteneur.
+services:
+  database:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: festival
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d
+  telemetry:
+    image: grafana/otel-lgtm:0.43.0
+    ports:
+      - "3000:3000" # Grafana
+      - "4318:4318" # OTLP sur HTTP, où l'application envoie

@@ -238,5 +238,60 @@ educational, not production-ready, and leaves out the hardening the concept does
   and the report has no empty cell on purpose (no total row). Tika 4 takes a `TikaInputStream`,
   not an `InputStream`. `slf4j-simple` and `log4j-to-slf4j` only silence the two libraries'
   startup warnings.
+- `10-performance-and-optimization` (deck `10-performance-and-optimization.tsx`, its hands-on;
+  built on 2026-12-09 when the user asked to replace the Quarkus repository
+  `amt-classroom/example-performance` with a capture the flag on Helidon): one festival
+  application whose four endpoints are **slow on purpose, each for a different reason. Do not
+  fix them here**: the corrected copy is `../exercises/10-performance-and-optimization`, held back
+  until after the class, and the two must stay identical outside the four fixes. Flag 1,
+  `TicketResource`: no index on `ticket.buyer`, a sequential scan of 2 million rows. Flag 2,
+  `ProgrammeResource`: a lazy `Concert.artist`, 1001 queries for one programme. Flag 3,
+  `ArtistResource`: a 300 ms call to `remote.Encyclopedia` on every request. Flag 4,
+  `BoxOffice`: a `synchronized` method around the 20 ms call to `remote.PaymentGateway`.
+  `load.LoadTest` (JDK only, virtual threads) awards a flag when every answer is right and
+  the 95th percentile is under `BUDGET`, 100 ms. Measured on 2026-12-09 on a 4-CPU Docker VM: slow p95 between
+  660 and 1250 ms, corrected between 13 and 28 ms. Change a data size, a delay or a number of
+  users only with both versions measured again. The sales check is the set of ticket numbers:
+  dropping the lock while keeping the `HashMap` gave about a thousand duplicates per run.
+  The README's hints were each checked: `hibernate.log_slow_query` logs the ticket query,
+  `hibernate.show_sql` shows 1001 queries, and `jcmd <pid> Thread.dump_to_file` shows 49
+  virtual threads blocked at `BoxOffice$Proxy$_$$_WeldClientProxy.sell` (`jstack` shows none).
+  The schema and the data are the two scripts of `db/`, run by PostgreSQL in `compose.yaml` and
+  by `Postgres` in the tests, so there is no Flyway and no `hbm2ddl`. The application starts
+  with `exec:exec`, not `exec:java`: inside Maven's JVM Helidon finds neither its configuration
+  nor its resources. On this Mac the Docker engine is Coffin: Testcontainers needs `DOCKER_HOST`
+  set to a path without spaces (a symlink to its socket), `TESTCONTAINERS_HOST_OVERRIDE` set to
+  the engine's address and `TESTCONTAINERS_RYUK_DISABLED=true`, and the compose database is
+  reached at that address, not at `localhost`. The same holds for the build database of
+  `6-database-evolution-and-migration`: a whole `./mvnw verify` on this Mac also needs
+  `'-Dbuild.database.url=jdbc:postgresql://<engine address>:${build.database.port}/postgres'`.
+- `10-performance-and-optimization-observability` (deck `10-performance-and-optimization.tsx`,
+  section "L'observabilité" and its last hands-on; built on 2026-12-11 when the user asked to
+  rewrite the Quarkus repository `amt-classroom/example-opentelemetry` on Helidon): a greeting
+  application that sends metrics, logs and traces by OTLP to `grafana/otel-lgtm`. A sibling
+  module because it must not touch the capture the flag. The database and the table are
+  `festival` and `person` so that the SQL span reads `INSERT festival.person`, as on the deck's
+  trace slide; `GreetingTest` asserts that name. What Helidon 4.5.5 does and does not do,
+  each found by running it: it traces HTTP requests alone; it builds its own SDK and does
+  **not** register it as the global one, so `Instrumentation` hands it to the JDBC driver
+  (`OpenTelemetryDriver.install`) before Hibernate opens a connection, hence the
+  `PLATFORM_BEFORE` priority (without it the SQL spans go nowhere); it sets the metrics and
+  logs exporters to `none` unless the configuration names them; no library bridges
+  `java.util.logging` to OpenTelemetry, hence `LogBridge`. Helidon's BOM manages
+  `opentelemetry-instrumentation-api` at a version that does not exist: the root pom pins it.
+  `helidon-webserver-observe-telemetry-metrics` was tried and dropped: it wants a second
+  configuration (`telemetry.service`), and Tempo already derives rate and duration from the
+  spans (`traces_spanmetrics_*`), which the README queries. Every query of the README was run
+  against Grafana's API on 2026-12-11. The test keeps its spans in memory
+  (`otel.traces.exporter=memory`, an SPI in `src/test`), so it needs no collector.
+- `10-performance-and-optimization-load-test` (same deck, section "Le diagnostic", slide "Test fermé, test ouvert";
+  built on 2026-12-11, the user chose "closed and open, in Java, JDK only, no Docker"): a
+  closed and an open load test against `FreezingServer`. The numbers are those of the slide's
+  diagram: one request per 200 ms for 2.4 s, a freeze from 0.9 s to 1.7 s, so 9 requests and 1
+  slow against 12 and 4. Change a duration only with the diagram
+  (`site/apps/web/src/figures/load-model-diagram.tsx`). The package is `loadtest` and no class
+  is named `LoadTest`: `../exercises` owns `load.LoadTest`. The warm-up and the measurement
+  share one `HttpClient` on purpose: with a fresh client the first measured requests took
+  20 to 100 ms and the counts were wrong.
 
 Add one here, with its deck and sections, before starting it.
